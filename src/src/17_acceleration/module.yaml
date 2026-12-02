@@ -1,3 +1,0 @@
-title: Acceleration
-subtitle: Hardware-Aware Optimization
-description: Build vectorized operations, tiling, and an im2col convolution; compare allocation costs with production kernel fusion.

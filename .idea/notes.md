@@ -16,3 +16,30 @@ included
 - A complete training loop that ties everything together
 - Tokenizers, embeddings, attention, and transformer architectures
 - Profiling, quantization, and optimization techniques
+
+tiny-torch/
+│
+├── pyproject.toml
+├── README.md
+│
+├── src/
+│   ├── __init__.py
+│   ├── tensor.py
+│   ├── autograd.py
+│   ├── operations.py
+│   │
+│   ├── nn/
+│   │   ├── modules.py
+│   │   ├── layers.py
+│   │   └── activations.py
+│   │
+│   ├── optim/
+│   │   └── sgd.py
+│   │
+│   └── utils/
+│       └── initialization.py
+│
+└── tests/
+    ├── test_tensor.py
+    ├── test_autograd.py
+    └── test_layers.py
