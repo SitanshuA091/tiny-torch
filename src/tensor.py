@@ -25,6 +25,7 @@ And their reverse operations:
 - __rsub__
 - __rmul__
 - __rtruediv__"""
+from autograd import backward, zero_grad
 
 def _is_seq(x) -> bool:
     """Checks if x is a list or tuple. Prevents treating strings or arbitrary iterables as tensor axes."""
@@ -239,8 +240,8 @@ class Tensor:
             f"dtype={self.dtype.__name__}, requires_grad={self.requires_grad})"
         )
 
-    def zero_grad(self) -> None:
-        self.grad = None
+    def zero_grad(self):
+        zero_grad(self)
 
     def _add_grad(self, delta) -> None:
         if self.grad is None:
@@ -248,29 +249,8 @@ class Tensor:
         else:
             self.grad, _ = _binary_op(self.grad, self.shape, delta, self.shape, lambda x, y: float(x) + float(y))
 
-    def backward(self, grad=None) -> None:
-        if not self.requires_grad:
-            raise RuntimeError("Cannot call backward() when requires_grad=False.")
-        if grad is None:
-            if self.ndim != 0:
-                raise RuntimeError("grad is required for non-scalar backward().")
-            grad = 1.0
-
-        topo = []
-        visited = []
-
-        def _build(node: "Tensor") -> None:
-            if node not in visited:
-                visited.append(node)
-                for parent in node._prev:
-                    _build(parent)
-                topo.append(node)
-
-        _build(self)
-        self.grad = _cast(grad, float) if self.ndim > 0 else float(grad)
-
-        for node in reversed(topo):
-            node._backward()
+    def backward(self, grad=None):
+        backward(self, grad)
 
     def _as_tensor(self, other) -> "Tensor":
         if isinstance(other, Tensor):
