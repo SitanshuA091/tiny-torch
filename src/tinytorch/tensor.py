@@ -1,3 +1,7 @@
+from src.tinytorch.autograd import backward, zero_grad
+from .operations import add, subtract, multiply, matmul, power, divide
+
+
 """This Tensor object should ideally represent
 - Numerical data.
 - Its shape and dimensionality.
@@ -25,7 +29,6 @@ And their reverse operations:
 - __rsub__
 - __rmul__
 - __rtruediv__"""
-from src.tinytorch.autograd import backward, zero_grad
 
 def _is_seq(x) -> bool:
     """Checks if x is a list or tuple. Prevents treating strings or arbitrary iterables as tensor axes."""
@@ -257,122 +260,23 @@ class Tensor:
             return other
         return Tensor(other, requires_grad=False)
 
-    def __add__(self, other) -> "Tensor":
-        other_t = self._as_tensor(other)
-        out_data, out_shape = _binary_op(self.data, self.shape, other_t.data, other_t.shape, lambda a, b: float(a) + float(b))
-        out = Tensor(out_data, requires_grad=self.requires_grad or other_t.requires_grad, dtype=float, _children=(self, other_t), _op="+")
-
-        def _backward() -> None:
-            if out.grad is None:
-                return
-            if self.requires_grad:
-                self._add_grad(_unbroadcast(out.grad, out_shape, self.shape))
-            if other_t.requires_grad:
-                other_t._add_grad(_unbroadcast(out.grad, out_shape, other_t.shape))
-
-        out._backward = _backward
-        return out
-
-    def __sub__(self, other) -> "Tensor":
-        other_t = self._as_tensor(other)
-        out_data, out_shape = _binary_op(self.data, self.shape, other_t.data, other_t.shape, lambda a, b: float(a) - float(b))
-        out = Tensor(out_data, requires_grad=self.requires_grad or other_t.requires_grad, dtype=float, _children=(self, other_t), _op="-")
-
-        def _backward() -> None:
-            if out.grad is None:
-                return
-            if self.requires_grad:
-                self._add_grad(_unbroadcast(out.grad, out_shape, self.shape))
-            if other_t.requires_grad:
-                neg_g = _unary_op(out.grad, out_shape, lambda g: -float(g))
-                other_t._add_grad(_unbroadcast(neg_g, out_shape, other_t.shape))
-
-        out._backward = _backward
-        return out
-
-    def __mul__(self, other) -> "Tensor":
-        other_t = self._as_tensor(other)
-        out_data, out_shape = _binary_op(self.data, self.shape, other_t.data, other_t.shape, lambda a, b: float(a) * float(b))
-        out = Tensor(out_data, requires_grad=self.requires_grad or other_t.requires_grad, dtype=float, _children=(self, other_t), _op="*")
-
-        def _backward() -> None:
-            if out.grad is None:
-                return
-            if self.requires_grad:
-                raw_g, _ = _binary_op(out.grad, out_shape, other_t.data, other_t.shape, lambda g, b: float(g) * float(b))
-                self._add_grad(_unbroadcast(raw_g, out_shape, self.shape))
-            if other_t.requires_grad:
-                raw_g, _ = _binary_op(out.grad, out_shape, self.data, self.shape, lambda g, a: float(g) * float(a))
-                other_t._add_grad(_unbroadcast(raw_g, out_shape, other_t.shape))
-
-        out._backward = _backward
-        return out
-
-    def __truediv__(self, other) -> "Tensor":
-        other_t = self._as_tensor(other)
-
-        def _div(a, b) -> float:
-            if float(b) == 0.0:
-                raise ZeroDivisionError("Division by zero.")
-            return float(a) / float(b)
-
-        out_data, out_shape = _binary_op(self.data, self.shape, other_t.data, other_t.shape, _div)
-        out = Tensor(out_data, requires_grad=self.requires_grad or other_t.requires_grad, dtype=float, _children=(self, other_t), _op="/")
-
-        def _backward() -> None:
-            if out.grad is None:
-                return
-            if self.requires_grad:
-                raw_g, _ = _binary_op(out.grad, out_shape, other_t.data, other_t.shape, lambda g, b: float(g) / float(b))
-                self._add_grad(_unbroadcast(raw_g, out_shape, self.shape))
-            if other_t.requires_grad:
-                db, _ = _binary_op(self.data, self.shape, other_t.data, other_t.shape, lambda a, b: -float(a) / (float(b) ** 2))
-                raw_g, _ = _binary_op(out.grad, out_shape, db, out_shape, lambda g, d: float(g) * float(d))
-                other_t._add_grad(_unbroadcast(raw_g, out_shape, other_t.shape))
-
-        out._backward = _backward
-        return out
-
-    def __matmul__(self, other) -> "Tensor":
-        other_t = self._as_tensor(other)
-        if self.ndim != 2 or other_t.ndim != 2:
-            raise ValueError("matmul requires 2D tensors.")
-        m, k1 = self.shape
-        k2, n = other_t.shape
-        if k1 != k2:
-            raise ValueError("Inner dimensions must match for matmul.")
-
-        out_data = _matmul_2d(self.data, other_t.data, m, k1, n)
-        out = Tensor(out_data, requires_grad=self.requires_grad or other_t.requires_grad, dtype=float, _children=(self, other_t), _op="@")
-
-        def _backward() -> None:
-            if out.grad is None:
-                return
-            if self.requires_grad:
-                b_t = [[float(other_t.data[j][i]) for j in range(k2)] for i in range(n)]
-                self._add_grad(_matmul_2d(out.grad, b_t, m, n, k2))
-            if other_t.requires_grad:
-                a_t = [[float(self.data[j][i]) for j in range(m)] for i in range(k1)]
-                other_t._add_grad(_matmul_2d(a_t, out.grad, k1, m, n))
-
-        out._backward = _backward
-        return out
-
-    def __pow__(self, exponent) -> "Tensor":
-        if not isinstance(exponent, (int, float)):
-            raise TypeError("Exponent must be int or float.")
-        out_data = _unary_op(self.data, self.shape, lambda x: float(x) ** float(exponent))
-        out = Tensor(out_data, requires_grad=self.requires_grad, dtype=float, _children=(self,), _op=f"**{exponent}")
-
-        def _backward() -> None:
-            if out.grad is None or not self.requires_grad:
-                return
-            deriv = _unary_op(self.data, self.shape, lambda x: float(exponent) * (float(x) ** (float(exponent) - 1.0)))
-            g_self, _ = _binary_op(out.grad, self.shape, deriv, self.shape, lambda g, d: float(g) * float(d))
-            self._add_grad(g_self)
-
-        out._backward = _backward
-        return out
+    def __add__(self, other):
+        return add(self, other)
+    
+    def __sub__(self, other):
+        return subtract(self, other)
+    
+    def __mul__(self, other):
+        return multiply(self, other)
+    
+    def __truediv__(self, other):
+        return divide(self, other)
+    
+    def __matmul__(self, other):
+        return matmul(self, other)
+    
+    def __pow__(self, exponent):
+        return power(self, exponent)
 
     def __neg__(self) -> "Tensor":
         out_data = _unary_op(self.data, self.shape, lambda x: -float(x))
