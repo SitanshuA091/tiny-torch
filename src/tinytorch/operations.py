@@ -1,4 +1,4 @@
-from .tensor import Tensor,_binary_op, _unary_op, _unbroadcast, _matmul_2d
+from tinytorch.tensor import Tensor,_binary_op, _unary_op, _unbroadcast, _matmul_2d
 
 
 def add(a: Tensor, b) -> Tensor:
