@@ -1,6 +1,4 @@
-from src.tinytorch.autograd import backward, zero_grad
-from .operations import add, subtract, multiply, matmul, power, divide
-
+from tinytorch.autograd import backward, zero_grad
 
 """This Tensor object should ideally represent
 - Numerical data.
@@ -261,21 +259,27 @@ class Tensor:
         return Tensor(other, requires_grad=False)
 
     def __add__(self, other):
+        from tinytorch.operations import add
         return add(self, other)
     
     def __sub__(self, other):
+        from tinytorch.operations import subtract
         return subtract(self, other)
     
     def __mul__(self, other):
+        from tinytorch.operations import multiply
         return multiply(self, other)
     
     def __truediv__(self, other):
+        from tinytorch.operations import divide
         return divide(self, other)
     
     def __matmul__(self, other):
+        from tinytorch.operations import matmul
         return matmul(self, other)
     
     def __pow__(self, exponent):
+        from tinytorch.operations import power
         return power(self, exponent)
 
     def __neg__(self) -> "Tensor":
