@@ -1,7 +1,16 @@
-import pytest
 import math
 
-from tinytorch.utils.initialization import zeros, ones, rand, xavier_normal, xavier_uniform, kaiming_normal, kaiming_uniform
+import pytest
+
+from tinytorch.utils.initialization import (
+    kaiming_normal,
+    kaiming_uniform,
+    ones,
+    rand,
+    xavier_normal,
+    xavier_uniform,
+    zeros,
+)
 
 
 def test_zeros():
@@ -28,11 +37,7 @@ def test_rand():
     tensor = rand((2, 3))
 
     assert tensor.shape == (2, 3)
-    assert all(
-        0.0 <= value < 1.0
-        for row in tensor.data
-        for value in row
-    )
+    assert all(0.0 <= value < 1.0 for row in tensor.data for value in row)
 
 
 def test_integer_shape():
@@ -58,7 +63,8 @@ def test_invalid_shapes(shape):
 def test_invalid_shape_types(shape):
     with pytest.raises(TypeError):
         ones(shape)
-        
+
+
 # xavier and kaiming dedicated tests(GPT)
 
 

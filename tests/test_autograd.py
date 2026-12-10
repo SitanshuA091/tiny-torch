@@ -2,7 +2,6 @@
 
 import pytest
 
-from tinytorch.tensor import Tensor
 from tinytorch.autograd import (
     accumulate_grad,
     backward,
@@ -10,6 +9,7 @@ from tinytorch.autograd import (
     validate_grad,
     zero_grad,
 )
+from tinytorch.tensor import Tensor
 
 
 def test_topological_sort_places_parents_before_children():
@@ -157,7 +157,7 @@ def test_zero_grad_clears_only_gradient():
 def test_tensor_backward_and_zero_grad_wrappers_delegate_to_autograd():
     """The public Tensor methods should delegate to the standalone autograd functions."""
     x = Tensor(4.0, requires_grad=True)
-    y = x ** 2
+    y = x**2
     y.backward()
     assert x.grad == pytest.approx(8.0)
     x.zero_grad()

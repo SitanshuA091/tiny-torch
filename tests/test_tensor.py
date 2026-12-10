@@ -79,7 +79,7 @@ def test_reverse_arithmetic_operators():
 def test_power_and_negation():
     """Power and negation should apply elementwise to every tensor element."""
     x = Tensor([2.0, -3.0])
-    assert (x ** 2).data == [4.0, 9.0]
+    assert (x**2).data == [4.0, 9.0]
     assert (-x).data == [-2.0, 3.0]
 
 

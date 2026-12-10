@@ -1,14 +1,14 @@
-
 import math
+
 import pytest
 
-from tinytorch.tensor import Tensor
 from tinytorch.optim.adam import Adam
-
+from tinytorch.tensor import Tensor
 
 # --------------------------------------------------
 # Basic parameter updates and bias correction
 # --------------------------------------------------
+
 
 def test_single_step_adam():
     param = Tensor([1.0], requires_grad=True)
@@ -71,6 +71,7 @@ def test_bias_correction_multiple_steps():
 # First and second moment buffers
 # --------------------------------------------------
 
+
 def test_moment_buffers_are_independent_per_parameter():
     p1 = Tensor([1.0], requires_grad=True)
     p2 = Tensor([1.0], requires_grad=True)
@@ -111,6 +112,7 @@ def test_moment_buffers_are_separate_objects():
 # --------------------------------------------------
 # Beta hyperparameters
 # --------------------------------------------------
+
 
 @pytest.mark.parametrize(
     "betas",
@@ -183,6 +185,7 @@ def test_zero_betas():
 # Epsilon and numerical stability
 # --------------------------------------------------
 
+
 def test_epsilon_prevents_division_by_zero():
     param = Tensor([1.0], requires_grad=True)
     param.grad = [0.0]
@@ -220,6 +223,7 @@ def test_invalid_epsilon():
 # --------------------------------------------------
 # Adaptive learning rate behaviour
 # --------------------------------------------------
+
 
 def test_adaptive_scaling_across_gradient_magnitudes():
     p1 = Tensor([1.0], requires_grad=True)
@@ -267,6 +271,7 @@ def test_adaptive_scaling_per_coordinate():
 # --------------------------------------------------
 # Weight decay: L2 vs AdamW
 # --------------------------------------------------
+
 
 def test_l2_weight_decay():
     param = Tensor([2.0], requires_grad=True)
@@ -318,6 +323,7 @@ def test_no_weight_decay_by_default():
 # Learning rate
 # --------------------------------------------------
 
+
 def test_zero_learning_rate():
     param = Tensor([1.0], requires_grad=True)
     param.grad = [2.0]
@@ -334,6 +340,7 @@ def test_zero_learning_rate():
 # --------------------------------------------------
 # Zero gradients and missing gradients
 # --------------------------------------------------
+
 
 def test_zero_gradient_behavior():
     param = Tensor([1.0], requires_grad=True)
@@ -402,6 +409,7 @@ def test_zero_grad_preserves_moment_state():
 # Parameter groups
 # --------------------------------------------------
 
+
 def test_parameter_groups_learning_rates():
     p1 = Tensor([1.0], requires_grad=True)
     p2 = Tensor([1.0], requires_grad=True)
@@ -463,6 +471,7 @@ def test_empty_parameter_group_rejected():
 # Gradient accumulation
 # --------------------------------------------------
 
+
 def test_gradient_accumulation():
     param = Tensor(1.0, requires_grad=True)
     optimizer = Adam([param], lr=0.1)
@@ -492,6 +501,7 @@ def test_step_does_not_automatically_clear_gradients():
 # Tensor shapes
 # --------------------------------------------------
 
+
 def test_scalar_tensor():
     param = Tensor(1.0, requires_grad=True)
     param.grad = 2.0
@@ -516,10 +526,12 @@ def test_matrix_tensor():
     optimizer = Adam([param], lr=0.1)
     optimizer.step()
 
-    assert param.data == pytest.approx([
-        [0.9, 1.9],
-        [2.9, 3.9],
-    ])
+    assert param.data == pytest.approx(
+        [
+            [0.9, 1.9],
+            [2.9, 3.9],
+        ]
+    )
 
 
 def test_gradient_shape_mismatch():
@@ -543,6 +555,7 @@ def test_gradient_shape_mismatch():
 # --------------------------------------------------
 # Optimizer state isolation
 # --------------------------------------------------
+
 
 def test_state_isolation_between_optimizers():
     param = Tensor([1.0], requires_grad=True)
@@ -591,6 +604,7 @@ def test_state_is_independent_per_parameter_step():
 # --------------------------------------------------
 # Hyperparameter validation
 # --------------------------------------------------
+
 
 @pytest.mark.parametrize(
     "kwargs, error",

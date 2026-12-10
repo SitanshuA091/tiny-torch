@@ -1,12 +1,12 @@
 import pytest
 
-from tinytorch.tensor import Tensor
 from tinytorch.optim.sgd import SGD
-
+from tinytorch.tensor import Tensor
 
 # --------------------------------------------------
 # Basic parameter updates
 # --------------------------------------------------
+
 
 def test_single_step_sgd():
     param = Tensor([1.0, -2.0], requires_grad=True)
@@ -42,6 +42,7 @@ def test_none_gradient_skips_update():
 # Multi-step convergence
 # --------------------------------------------------
 
+
 def test_multistep_convergence():
     # Minimize f(w) = (w - 3)^2
     param = Tensor(0.0, requires_grad=True)
@@ -62,6 +63,7 @@ def test_multistep_convergence():
 # Learning rate
 # --------------------------------------------------
 
+
 def test_zero_learning_rate():
     param = Tensor([2.0], requires_grad=True)
     param.grad = [1.0]
@@ -75,6 +77,7 @@ def test_zero_learning_rate():
 # --------------------------------------------------
 # Momentum and dampening
 # --------------------------------------------------
+
 
 def test_momentum():
     param = Tensor([1.0], requires_grad=True)
@@ -135,6 +138,7 @@ def test_nesterov():
 # Weight decay
 # --------------------------------------------------
 
+
 def test_weight_decay():
     param = Tensor([2.0], requires_grad=True)
     param.grad = [3.0]
@@ -154,6 +158,7 @@ def test_weight_decay():
 # --------------------------------------------------
 # Zero gradients
 # --------------------------------------------------
+
 
 def test_zero_grad():
     param = Tensor([1.0, 2.0], requires_grad=True)
@@ -194,6 +199,7 @@ def test_zero_grad_preserves_momentum_state():
 # Parameter groups
 # --------------------------------------------------
 
+
 def test_parameter_groups_learning_rates():
     param1 = Tensor([1.0], requires_grad=True)
     param2 = Tensor([1.0], requires_grad=True)
@@ -219,6 +225,7 @@ def test_parameter_groups_learning_rates():
 # Gradient accumulation
 # --------------------------------------------------
 
+
 def test_gradient_accumulation():
     param = Tensor(1.0, requires_grad=True)
     optimizer = SGD([param], lr=0.1)
@@ -241,6 +248,7 @@ def test_gradient_accumulation():
 # Tensor shape validation
 # --------------------------------------------------
 
+
 def test_gradient_shape_mismatch():
     param = Tensor([[1.0, 2.0], [3.0, 4.0]], requires_grad=True)
     param.grad = [1.0, 2.0]
@@ -257,6 +265,7 @@ def test_gradient_shape_mismatch():
 # --------------------------------------------------
 # State isolation
 # --------------------------------------------------
+
 
 def test_state_isolation_between_optimizers():
     param = Tensor([1.0], requires_grad=True)
@@ -284,6 +293,7 @@ def test_state_isolation_between_optimizers():
 # --------------------------------------------------
 # Hyperparameter validation
 # --------------------------------------------------
+
 
 @pytest.mark.parametrize(
     "kwargs, error",

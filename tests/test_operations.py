@@ -1,19 +1,19 @@
 import pytest
 
-from tinytorch.tensor import Tensor
 from tinytorch.operations import (
     add,
-    subtract,
-    multiply,
     divide,
     matmul,
+    multiply,
     power,
+    subtract,
 )
-
+from tinytorch.tensor import Tensor
 
 # ---------------------------------------------------------
 # Addition
 # ---------------------------------------------------------
+
 
 def test_add_forward():
     a = Tensor([1, 2, 3])
@@ -61,6 +61,7 @@ def test_add_gradient():
 # Subtraction
 # ---------------------------------------------------------
 
+
 def test_subtract_forward():
     a = Tensor([5, 8, 10])
     b = Tensor([2, 3, 4])
@@ -98,6 +99,7 @@ def test_subtract_gradient():
 # ---------------------------------------------------------
 # Multiplication
 # ---------------------------------------------------------
+
 
 def test_multiply_forward():
     a = Tensor([2, 3, 4])
@@ -138,10 +140,12 @@ def test_multiply_broadcast_gradient():
     b = Tensor([[4, 5, 6]], requires_grad=True)
 
     result = multiply(a, b)
-    result.backward([
-        [1.0, 1.0, 1.0],
-        [1.0, 1.0, 1.0],
-    ])
+    result.backward(
+        [
+            [1.0, 1.0, 1.0],
+            [1.0, 1.0, 1.0],
+        ]
+    )
 
     assert a.grad == [[15.0], [15.0]]
     assert b.grad == [[5.0, 5.0, 5.0]]
@@ -150,6 +154,7 @@ def test_multiply_broadcast_gradient():
 # ---------------------------------------------------------
 # Division
 # ---------------------------------------------------------
+
 
 def test_divide_forward():
     a = Tensor([6, 8, 10])
@@ -197,6 +202,7 @@ def test_divide_broadcasting():
 # Matrix multiplication
 # ---------------------------------------------------------
 
+
 def test_matmul_forward():
     a = Tensor([[1, 2], [3, 4]])
     b = Tensor([[5, 6], [7, 8]])
@@ -228,10 +234,12 @@ def test_matmul_gradient():
     b = Tensor([[5, 6], [7, 8]], requires_grad=True)
 
     result = matmul(a, b)
-    result.backward([
-        [1.0, 1.0],
-        [1.0, 1.0],
-    ])
+    result.backward(
+        [
+            [1.0, 1.0],
+            [1.0, 1.0],
+        ]
+    )
 
     assert a.grad == [
         [11.0, 15.0],
@@ -263,6 +271,7 @@ def test_matmul_incompatible_shapes():
 # ---------------------------------------------------------
 # Power
 # ---------------------------------------------------------
+
 
 def test_power_forward():
     a = Tensor([2, 3, 4])
@@ -300,6 +309,7 @@ def test_power_invalid_exponent():
 # ---------------------------------------------------------
 # Shape compatibility and requires_grad
 # ---------------------------------------------------------
+
 
 @pytest.mark.parametrize(
     "operation",
