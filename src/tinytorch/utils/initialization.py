@@ -1,4 +1,3 @@
-
 import math
 import random
 
@@ -70,10 +69,7 @@ def xavier_normal(shape, requires_grad=False):
 
     std = math.sqrt(2.0 / (fan_in + fan_out))
 
-    data = _generate(
-        shape,
-        lambda: random.gauss(0.0, std)
-    )
+    data = _generate(shape, lambda: random.gauss(0.0, std))
 
     return Tensor(data, requires_grad=requires_grad)
 
@@ -84,10 +80,7 @@ def xavier_uniform(shape, requires_grad=False):
 
     limit = math.sqrt(6.0 / (fan_in + fan_out))
 
-    data = _generate(
-        shape,
-        lambda: random.uniform(-limit, limit)
-    )
+    data = _generate(shape, lambda: random.uniform(-limit, limit))
 
     return Tensor(data, requires_grad=requires_grad)
 
@@ -98,10 +91,7 @@ def kaiming_normal(shape, requires_grad=False):
 
     std = math.sqrt(2.0 / fan_in)
 
-    data = _generate(
-        shape,
-        lambda: random.gauss(0.0, std)
-    )
+    data = _generate(shape, lambda: random.gauss(0.0, std))
 
     return Tensor(data, requires_grad=requires_grad)
 
@@ -112,9 +102,6 @@ def kaiming_uniform(shape, requires_grad=False):
 
     limit = math.sqrt(6.0 / fan_in)
 
-    data = _generate(
-        shape,
-        lambda: random.uniform(-limit, limit)
-    )
+    data = _generate(shape, lambda: random.uniform(-limit, limit))
 
     return Tensor(data, requires_grad=requires_grad)

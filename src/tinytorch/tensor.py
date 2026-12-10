@@ -28,13 +28,18 @@ And their reverse operations:
 - __rmul__
 - __rtruediv__"""
 
+
 def _is_seq(x) -> bool:
-    """Checks if x is a list or tuple. Prevents treating strings or arbitrary iterables as tensor axes."""
+    """Check whether x is a list or tuple."""
     return isinstance(x, (list, tuple))
 
 
 def _shape_of(data) -> tuple:
-    """Recursively finds the dimension tuple of nested data and rejects ragged sequences. Returns () for scalar values."""
+    """
+    Recursively find the dimensions of nested data.
+
+    Reject ragged sequences and return () for scalars.
+    """
     if not _is_seq(data):
         return ()
     if len(data) == 0:
@@ -139,7 +144,9 @@ def _sum_axis(data, shape: tuple, axis: int, keep_dim: bool = False):
     if axis == 0:
         acc = _zeros(shape[1:], float)
         for i in range(shape[0]):
-            acc, _ = _binary_op(acc, shape[1:], data[i], shape[1:], lambda x, y: float(x) + float(y))
+            acc, _ = _binary_op(
+                acc, shape[1:], data[i], shape[1:], lambda x, y: float(x) + float(y)
+            )
         if keep_dim:
             return [acc], (1,) + shape[1:]
         return acc, shape[1:]
@@ -198,7 +205,14 @@ def _matmul_2d(a: list, b: list, m: int, k: int, n: int) -> list:
 
 
 class Tensor:
-    def __init__(self, data, requires_grad: bool = False, dtype: type = None, _children=(), _op: str = ""):
+    def __init__(
+        self,
+        data,
+        requires_grad: bool = False,
+        dtype: type | None = None,
+        _children=(),
+        _op: str = "",
+    ):
         if isinstance(data, Tensor):
             raw = data.data
             dt = dtype if dtype is not None else data.dtype
@@ -248,7 +262,13 @@ class Tensor:
         if self.grad is None:
             self.grad = delta
         else:
-            self.grad, _ = _binary_op(self.grad, self.shape, delta, self.shape, lambda x, y: float(x) + float(y))
+            self.grad, _ = _binary_op(
+                self.grad,
+                self.shape,
+                delta,
+                self.shape,
+                lambda x, y: float(x) + float(y),
+            )
 
     def backward(self, grad=None):
         backward(self, grad)
@@ -260,31 +280,43 @@ class Tensor:
 
     def __add__(self, other):
         from tinytorch.operations import add
+
         return add(self, other)
-    
+
     def __sub__(self, other):
         from tinytorch.operations import subtract
+
         return subtract(self, other)
-    
+
     def __mul__(self, other):
         from tinytorch.operations import multiply
+
         return multiply(self, other)
-    
+
     def __truediv__(self, other):
         from tinytorch.operations import divide
+
         return divide(self, other)
-    
+
     def __matmul__(self, other):
         from tinytorch.operations import matmul
+
         return matmul(self, other)
-    
+
     def __pow__(self, exponent):
         from tinytorch.operations import power
+
         return power(self, exponent)
 
     def __neg__(self) -> "Tensor":
         out_data = _unary_op(self.data, self.shape, lambda x: -float(x))
-        out = Tensor(out_data, requires_grad=self.requires_grad, dtype=float, _children=(self,), _op="neg")
+        out = Tensor(
+            out_data,
+            requires_grad=self.requires_grad,
+            dtype=float,
+            _children=(self,),
+            _op="neg",
+        )
 
         def _backward() -> None:
             if out.grad is None or not self.requires_grad:

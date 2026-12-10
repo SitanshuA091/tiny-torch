@@ -1,5 +1,5 @@
-
 import math
+from typing import ClassVar
 
 from tinytorch.optim.base import Optimizer
 
@@ -17,7 +17,7 @@ class Adam(Optimizer):
         - Parameter groups
     """
 
-    _OPTIONS = {
+    _OPTIONS: ClassVar[set[str]] = {
         "betas",
         "eps",
         "decoupled_weight_decay",
@@ -105,15 +105,19 @@ class Adam(Optimizer):
                 state = self._get_state(param)
 
                 if not state:
-                    state.update({
-                        "step": 0,
-                        "exp_avg": self._tree_map(
-                            param.grad, lambda _: 0.0
-                        ),
-                        "exp_avg_sq": self._tree_map(
-                            param.grad, lambda _: 0.0
-                        ),
-                    })
+                    state.update(
+                        {
+                            "step": 0,
+                            "exp_avg": self._tree_map(
+                                param.grad,
+                                lambda _: 0.0,
+                            ),
+                            "exp_avg_sq": self._tree_map(
+                                param.grad,
+                                lambda _: 0.0,
+                            ),
+                        }
+                    )
 
                 state["step"] += 1
                 step = state["step"]
@@ -123,7 +127,7 @@ class Adam(Optimizer):
                     grad = self._tree_map2(
                         param.grad,
                         param.data,
-                        lambda g, p: g + weight_decay * p,
+                        lambda g, p, wd=weight_decay: g + wd * p,
                     )
                 else:
                     grad = param.grad
@@ -132,47 +136,47 @@ class Adam(Optimizer):
                 state["exp_avg"] = self._tree_map2(
                     state["exp_avg"],
                     grad,
-                    lambda m, g: beta1 * m + (1.0 - beta1) * g,
+                    lambda m, g, b1=beta1: b1 * m + (1.0 - b1) * g,
                 )
 
                 # Second moment estimation.
                 state["exp_avg_sq"] = self._tree_map2(
                     state["exp_avg_sq"],
                     grad,
-                    lambda v, g: beta2 * v + (1.0 - beta2) * g * g,
+                    lambda v, g, b2=beta2: b2 * v + (1.0 - b2) * g * g,
                 )
 
                 # Bias correction.
-                bias_correction1 = 1.0 - beta1 ** step
-                bias_correction2 = 1.0 - beta2 ** step
+                bias_correction1 = 1.0 - beta1**step
+                bias_correction2 = 1.0 - beta2**step
 
                 exp_avg_hat = self._tree_map(
                     state["exp_avg"],
-                    lambda m: m / bias_correction1,
+                    lambda m, bc1=bias_correction1: m / bc1,
                 )
 
                 exp_avg_sq_hat = self._tree_map(
                     state["exp_avg_sq"],
-                    lambda v: v / bias_correction2,
+                    lambda v, bc2=bias_correction2: v / bc2,
                 )
 
                 # Adaptive update.
                 update = self._tree_map2(
                     exp_avg_hat,
                     exp_avg_sq_hat,
-                    lambda m, v: m / (math.sqrt(v) + eps),
+                    lambda m, v, epsilon=eps: m / (math.sqrt(v) + epsilon),
                 )
 
                 # Decoupled AdamW-style weight decay.
                 if decoupled and weight_decay != 0:
                     param.data = self._tree_map(
                         param.data,
-                        lambda p: p * (1.0 - lr * weight_decay),
+                        lambda p, rate=lr, wd=weight_decay: p * (1.0 - rate * wd),
                     )
 
                 # Apply parameter update.
                 param.data = self._tree_map2(
                     param.data,
                     update,
-                    lambda p, u: p - lr * u,
+                    lambda p, u, rate=lr: p - rate * u,
                 )

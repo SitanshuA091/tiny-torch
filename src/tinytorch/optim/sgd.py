@@ -1,17 +1,20 @@
+from typing import ClassVar
+
 from tinytorch.optim.base import Optimizer
+
 
 class SGD(Optimizer):
     """Stochastic Gradient Descent optimizer. base implementatiosn for now
-        - Learning rate
-        - Momentum
-        - Dampening
-        - Nesterov momentum
-        - Coupled L2 weight decay
-        - Parameter groups
-        - Gradient zeroing (inherited)
+    - Learning rate
+    - Momentum
+    - Dampening
+    - Nesterov momentum
+    - Coupled L2 weight decay
+    - Parameter groups
+    - Gradient zeroing (inherited)
     """
 
-    _OPTIONS = {
+    _OPTIONS: ClassVar[set[str]] = {
         "momentum",
         "dampening",
         "nesterov",
@@ -80,7 +83,7 @@ class SGD(Optimizer):
                 direction = self._tree_map2(
                     param.grad,
                     param.data,
-                    lambda grad, weight: grad + weight_decay * weight,
+                    lambda grad, weight, wd=weight_decay: grad + wd * weight,
                 )
 
                 # Momentum update.
@@ -97,9 +100,8 @@ class SGD(Optimizer):
                         buffer = self._tree_map2(
                             state["momentum_buffer"],
                             direction,
-                            lambda old, grad: (
-                                momentum * old
-                                + (1.0 - dampening) * grad
+                            lambda old, grad, m=momentum, d=dampening: (
+                                m * old + (1.0 - d) * grad
                             ),
                         )
 
@@ -109,7 +111,7 @@ class SGD(Optimizer):
                         direction = self._tree_map2(
                             direction,
                             buffer,
-                            lambda grad, buf: grad + momentum * buf,
+                            lambda grad, buf, m=momentum: grad + m * buf,
                         )
                     else:
                         direction = buffer
@@ -119,5 +121,5 @@ class SGD(Optimizer):
                 param.data = self._tree_map2(
                     param.data,
                     direction,
-                    lambda weight, grad: weight - lr * grad,
+                    lambda weight, grad, rate=lr: weight - rate * grad,
                 )

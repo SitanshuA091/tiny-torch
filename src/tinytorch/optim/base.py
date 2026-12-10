@@ -1,6 +1,6 @@
-
 import math
 from numbers import Real
+from typing import ClassVar
 
 from tinytorch.tensor import Tensor
 
@@ -20,7 +20,7 @@ class Optimizer:
         - Tensor structure utilities
     """
 
-    _COMMON_OPTIONS = {
+    _COMMON_OPTIONS: ClassVar[set[str]] = {
         "lr",
         "weight_decay",
     }
@@ -35,17 +35,13 @@ class Optimizer:
         self.param_groups = self._build_param_groups(params)
 
         self._params = [
-            param
-            for group in self.param_groups
-            for param in group["params"]
+            param for group in self.param_groups for param in group["params"]
         ]
 
         # Each optimizer maintains independent parameter state.
         self.state = {}
 
-    # --------------------------------------------------
     # Common validation
-    # --------------------------------------------------
 
     @staticmethod
     def _is_number(value):
@@ -57,9 +53,7 @@ class Optimizer:
             raise TypeError(f"{name} must be a number.")
 
         if not math.isfinite(float(value)) or value < 0:
-            raise ValueError(
-                f"{name} must be finite and non-negative."
-            )
+            raise ValueError(f"{name} must be finite and non-negative.")
 
     @classmethod
     def _validate_common_options(cls, options):
@@ -69,33 +63,23 @@ class Optimizer:
             options["weight_decay"],
         )
 
-    # --------------------------------------------------
     # Parameter validation
-    # --------------------------------------------------
-
     def _validate_params(self, params):
         try:
             params = list(params)
         except TypeError as exc:
-            raise TypeError(
-                "params must be an iterable of Tensors."
-            ) from exc
+            raise TypeError("params must be an iterable of Tensors.") from exc
 
         if not params:
             raise ValueError("Parameter group cannot be empty.")
 
         for param in params:
             if not isinstance(param, Tensor):
-                raise TypeError(
-                    "Optimizer parameters must be Tensor objects."
-                )
+                raise TypeError("Optimizer parameters must be Tensor objects.")
 
         return params
 
-    # --------------------------------------------------
     # Parameter groups
-    # --------------------------------------------------
-
     def _build_param_groups(self, params):
         if isinstance(params, dict):
             specifications = [params]
@@ -104,22 +88,17 @@ class Optimizer:
                 specifications = list(params)
             except TypeError as exc:
                 raise TypeError(
-                    "params must be an iterable of Tensors "
-                    "or parameter groups."
+                    "params must be an iterable of Tensors or parameter groups."
                 ) from exc
 
         if not specifications:
-            raise ValueError(
-                "Optimizer requires at least one parameter."
-            )
+            raise ValueError("Optimizer requires at least one parameter.")
 
         if all(isinstance(item, dict) for item in specifications):
             raw_groups = specifications
 
         elif any(isinstance(item, dict) for item in specifications):
-            raise TypeError(
-                "Do not mix Tensors and parameter-group dictionaries."
-            )
+            raise TypeError("Do not mix Tensors and parameter-group dictionaries.")
 
         else:
             raw_groups = [{"params": specifications}]
@@ -130,25 +109,15 @@ class Optimizer:
 
         for specification in raw_groups:
             if "params" not in specification:
-                raise ValueError(
-                    "Each parameter group must contain 'params'."
-                )
+                raise ValueError("Each parameter group must contain 'params'.")
 
-            unknown = (
-                set(specification)
-                - allowed_options
-                - {"params"}
-            )
+            unknown = set(specification) - allowed_options - {"params"}
 
             if unknown:
-                raise TypeError(
-                    f"Unknown parameter group options: {unknown}"
-                )
+                raise TypeError(f"Unknown parameter group options: {unknown}")
 
             group = {
-                "params": self._validate_params(
-                    specification["params"]
-                ),
+                "params": self._validate_params(specification["params"]),
                 **self.defaults,
             }
 
@@ -163,9 +132,7 @@ class Optimizer:
                 param_id = id(param)
 
                 if param_id in seen:
-                    raise ValueError(
-                        "A parameter cannot appear more than once."
-                    )
+                    raise ValueError("A parameter cannot appear more than once.")
 
                 seen.add(param_id)
 
@@ -191,10 +158,7 @@ class Optimizer:
         """
         self._validate_common_options(group)
 
-    # --------------------------------------------------
     # Tensor structure utilities
-    # --------------------------------------------------
-
     @staticmethod
     def _is_sequence(value):
         return isinstance(value, (list, tuple))
@@ -211,16 +175,12 @@ class Optimizer:
 
             for item in value[1:]:
                 if cls._tree_shape(item) != child_shape:
-                    raise ValueError(
-                        "Ragged tensor structures are not supported."
-                    )
+                    raise ValueError("Ragged tensor structures are not supported.")
 
             return (len(value),) + child_shape
 
         if not cls._is_number(value):
-            raise TypeError(
-                "Tensor values and gradients must be numeric."
-            )
+            raise TypeError("Tensor values and gradients must be numeric.")
 
         return ()
 
@@ -229,10 +189,7 @@ class Optimizer:
         """Apply a function to every scalar in a nested structure."""
 
         if cls._is_sequence(value):
-            return [
-                cls._tree_map(item, fn)
-                for item in value
-            ]
+            return [cls._tree_map(item, fn) for item in value]
 
         return fn(value)
 
@@ -242,31 +199,19 @@ class Optimizer:
 
         if cls._is_sequence(a) and cls._is_sequence(b):
             if len(a) != len(b):
-                raise ValueError(
-                    "Tensor structures must have matching shapes."
-                )
+                raise ValueError("Tensor structures must have matching shapes.")
 
-            return [
-                cls._tree_map2(x, y, fn)
-                for x, y in zip(a, b)
-            ]
+            return [cls._tree_map2(x, y, fn) for x, y in zip(a, b)]
 
         if cls._is_sequence(a) or cls._is_sequence(b):
-            raise ValueError(
-                "Tensor structures must have matching shapes."
-            )
+            raise ValueError("Tensor structures must have matching shapes.")
 
         if not cls._is_number(a) or not cls._is_number(b):
-            raise TypeError(
-                "Tensor values must be numeric."
-            )
+            raise TypeError("Tensor values must be numeric.")
 
         return fn(a, b)
 
-    # --------------------------------------------------
     # Gradient validation
-    # --------------------------------------------------
-
     @classmethod
     def _validate_gradient(cls, param):
         param_shape = tuple(param.shape)
@@ -274,9 +219,7 @@ class Optimizer:
         grad_shape = cls._tree_shape(param.grad)
 
         if data_shape != param_shape:
-            raise ValueError(
-                "Parameter data does not match its declared shape."
-            )
+            raise ValueError("Parameter data does not match its declared shape.")
 
         if grad_shape != param_shape:
             raise ValueError(
@@ -295,10 +238,7 @@ class Optimizer:
             if param.grad is not None:
                 self._validate_gradient(param)
 
-    # --------------------------------------------------
     # State management
-    # --------------------------------------------------
-
     def _get_state(self, param):
         """
         Retrieve or create state for an individual parameter.
@@ -312,10 +252,7 @@ class Optimizer:
 
         return self.state[param_id]
 
-    # --------------------------------------------------
     # Gradient management
-    # --------------------------------------------------
-
     def zero_grad(self, set_to_none=False):
         """
         Clear gradients for all managed parameters.
@@ -329,9 +266,7 @@ class Optimizer:
         Does not reset optimizer state.
         """
         if not isinstance(set_to_none, bool):
-            raise TypeError(
-                "set_to_none must be a boolean."
-            )
+            raise TypeError("set_to_none must be a boolean.")
 
         for param in self._params:
             if param.grad is None:
@@ -345,19 +280,14 @@ class Optimizer:
                     lambda _: 0.0,
                 )
 
-    # --------------------------------------------------
     # Optimizer interface
-    # --------------------------------------------------
-
     def step(self):
         """
         Apply an optimization step.
 
         Must be implemented by subclasses.
         """
-        raise NotImplementedError(
-            "Optimizer subclasses must implement step()."
-        )
+        raise NotImplementedError("Optimizer subclasses must implement step().")
 
     def __repr__(self):
         optimizer_name = self.__class__.__name__

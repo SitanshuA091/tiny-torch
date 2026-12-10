@@ -1,4 +1,3 @@
-
 """
 Reverse-mode automatic differentiation engine.
 
@@ -35,9 +34,7 @@ def _cast_grad(data):
     if isinstance(data, (int, float)):
         return float(data)
 
-    raise TypeError(
-        f"Gradient must contain numeric values, got {type(data).__name__}."
-    )
+    raise TypeError(f"Gradient must contain numeric values, got {type(data).__name__}.")
 
 
 def validate_grad(tensor, grad):
@@ -54,8 +51,7 @@ def validate_grad(tensor, grad):
 
     if grad_shape != tensor.shape:
         raise ValueError(
-            f"Gradient shape mismatch: expected {tensor.shape}, "
-            f"got {grad_shape}."
+            f"Gradient shape mismatch: expected {tensor.shape}, got {grad_shape}."
         )
 
     return _cast_grad(grad)
@@ -125,16 +121,12 @@ def backward(output, grad=None):
     to its parents.
     """
     if not output.requires_grad:
-        raise RuntimeError(
-            "Cannot call backward() when requires_grad=False."
-        )
+        raise RuntimeError("Cannot call backward() when requires_grad=False.")
 
     # 1. Validate or initialize the upstream gradient.
     if grad is None:
         if output.ndim != 0:
-            raise RuntimeError(
-                "grad is required for non-scalar backward()."
-            )
+            raise RuntimeError("grad is required for non-scalar backward().")
 
         grad = 1.0
 

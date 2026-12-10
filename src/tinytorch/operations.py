@@ -1,4 +1,4 @@
-from tinytorch.tensor import Tensor,_binary_op, _unary_op, _unbroadcast, _matmul_2d
+from tinytorch.tensor import Tensor, _binary_op, _matmul_2d, _unary_op, _unbroadcast
 
 
 def add(a: Tensor, b) -> Tensor:
@@ -6,7 +6,10 @@ def add(a: Tensor, b) -> Tensor:
     b = Tensor._as_tensor(a, b)
 
     out_data, out_shape = _binary_op(
-        a.data, a.shape, b.data, b.shape,
+        a.data,
+        a.shape,
+        b.data,
+        b.shape,
         lambda x, y: float(x) + float(y),
     )
 
@@ -37,7 +40,10 @@ def subtract(a: Tensor, b) -> Tensor:
     b = Tensor._as_tensor(a, b)
 
     out_data, out_shape = _binary_op(
-        a.data, a.shape, b.data, b.shape,
+        a.data,
+        a.shape,
+        b.data,
+        b.shape,
         lambda x, y: float(x) - float(y),
     )
 
@@ -57,9 +63,7 @@ def subtract(a: Tensor, b) -> Tensor:
             a._add_grad(_unbroadcast(out.grad, out_shape, a.shape))
 
         if b.requires_grad:
-            neg_grad = _unary_op(
-                out.grad, out_shape, lambda g: -float(g)
-            )
+            neg_grad = _unary_op(out.grad, out_shape, lambda g: -float(g))
             b._add_grad(_unbroadcast(neg_grad, out_shape, b.shape))
 
     out._backward = _backward
@@ -71,7 +75,10 @@ def multiply(a: Tensor, b) -> Tensor:
     b = Tensor._as_tensor(a, b)
 
     out_data, out_shape = _binary_op(
-        a.data, a.shape, b.data, b.shape,
+        a.data,
+        a.shape,
+        b.data,
+        b.shape,
         lambda x, y: float(x) * float(y),
     )
 
@@ -89,14 +96,20 @@ def multiply(a: Tensor, b) -> Tensor:
 
         if a.requires_grad:
             raw_grad, _ = _binary_op(
-                out.grad, out_shape, b.data, b.shape,
+                out.grad,
+                out_shape,
+                b.data,
+                b.shape,
                 lambda g, y: float(g) * float(y),
             )
             a._add_grad(_unbroadcast(raw_grad, out_shape, a.shape))
 
         if b.requires_grad:
             raw_grad, _ = _binary_op(
-                out.grad, out_shape, a.data, a.shape,
+                out.grad,
+                out_shape,
+                a.data,
+                a.shape,
                 lambda g, x: float(g) * float(x),
             )
             b._add_grad(_unbroadcast(raw_grad, out_shape, b.shape))
@@ -114,9 +127,7 @@ def divide(a: Tensor, b) -> Tensor:
             raise ZeroDivisionError("Division by zero.")
         return float(x) / float(y)
 
-    out_data, out_shape = _binary_op(
-        a.data, a.shape, b.data, b.shape, _div
-    )
+    out_data, out_shape = _binary_op(a.data, a.shape, b.data, b.shape, _div)
 
     out = Tensor(
         out_data,
@@ -132,19 +143,28 @@ def divide(a: Tensor, b) -> Tensor:
 
         if a.requires_grad:
             raw_grad, _ = _binary_op(
-                out.grad, out_shape, b.data, b.shape,
+                out.grad,
+                out_shape,
+                b.data,
+                b.shape,
                 lambda g, y: float(g) / float(y),
             )
             a._add_grad(_unbroadcast(raw_grad, out_shape, a.shape))
 
         if b.requires_grad:
             denominator_grad, _ = _binary_op(
-                a.data, a.shape, b.data, b.shape,
+                a.data,
+                a.shape,
+                b.data,
+                b.shape,
                 lambda x, y: -float(x) / (float(y) ** 2),
             )
 
             raw_grad, _ = _binary_op(
-                out.grad, out_shape, denominator_grad, out_shape,
+                out.grad,
+                out_shape,
+                denominator_grad,
+                out_shape,
                 lambda g, d: float(g) * float(d),
             )
             b._add_grad(_unbroadcast(raw_grad, out_shape, b.shape))
@@ -181,34 +201,25 @@ def matmul(a: Tensor, b) -> Tensor:
             return
 
         if a.requires_grad:
-            b_transposed = [
-                [float(b.data[j][i]) for j in range(k2)]
-                for i in range(n)
-            ]
-            a._add_grad(
-                _matmul_2d(out.grad, b_transposed, m, n, k2)
-            )
+            b_transposed = [[float(b.data[j][i]) for j in range(k2)] for i in range(n)]
+            a._add_grad(_matmul_2d(out.grad, b_transposed, m, n, k2))
 
         if b.requires_grad:
-            a_transposed = [
-                [float(a.data[j][i]) for j in range(m)]
-                for i in range(k1)
-            ]
-            b._add_grad(
-                _matmul_2d(a_transposed, out.grad, k1, m, n)
-            )
+            a_transposed = [[float(a.data[j][i]) for j in range(m)] for i in range(k1)]
+            b._add_grad(_matmul_2d(a_transposed, out.grad, k1, m, n))
 
     out._backward = _backward
     return out
 
 
-def power(a: Tensor, exponent: int | float) -> Tensor:
+def power(a: Tensor, exponent: float) -> Tensor:
     """Raises each tensor element to a scalar exponent."""
     if not isinstance(exponent, (int, float)):
         raise TypeError("Exponent must be int or float.")
 
     out_data = _unary_op(
-        a.data, a.shape,
+        a.data,
+        a.shape,
         lambda x: float(x) ** float(exponent),
     )
 
@@ -225,14 +236,16 @@ def power(a: Tensor, exponent: int | float) -> Tensor:
             return
 
         derivative = _unary_op(
-            a.data, a.shape,
-            lambda x: float(exponent) * (
-                float(x) ** (float(exponent) - 1.0)
-            ),
+            a.data,
+            a.shape,
+            lambda x: float(exponent) * (float(x) ** (float(exponent) - 1.0)),
         )
 
         grad, _ = _binary_op(
-            out.grad, a.shape, derivative, a.shape,
+            out.grad,
+            a.shape,
+            derivative,
+            a.shape,
             lambda g, d: float(g) * float(d),
         )
 
