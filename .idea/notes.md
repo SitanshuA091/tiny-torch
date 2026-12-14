@@ -16,7 +16,7 @@ included
 - A complete training loop that ties everything together
 - Tokenizers, embeddings, attention, and transformer architectures
 - Profiling, quantization, and optimization techniques
-
+```
 tiny-torch/
 │
 ├── pyproject.toml
@@ -43,6 +43,14 @@ tiny-torch/
     ├── test_tensor.py
     ├── test_autograd.py
     └── test_layers.py
-
+```
 Optimizer Implementation Notes
 current SGD and Adam classes implement the same optimizer interface, but neither inherits from a shared Optimizer base class. That's perfectly fine at this stage. Once you implement more optimizers, extracting shared parameter-group handling and gradient-zeroing logic into a common base class would reduce duplication.
+
+### nn.container
+Its supposed to hold other containers similar to how inside Sequential(linear,..) holds other layers
+Responsibilities:
+- Store child modules in order.
+- Pass output of one module to the next.
+- Aggregate parameters recursively.
+- Propagate train() and eval() to children.
