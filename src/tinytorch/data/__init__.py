@@ -1,3 +1,4 @@
+from tinytorch.data.dataloader import DataLoader
 from tinytorch.data.dataset import (
     ConcatDataset,
     Dataset,
@@ -12,4 +13,5 @@ __all__ = [
     "Subset",
     "ConcatDataset",
     "random_split",
+    "DataLoader",
 ]
