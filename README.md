@@ -1,58 +1,20 @@
 # TinyTorch
 
-A lightweight, from-scratch deep learning library built with Python.
+A lightweight, minimal from-scratch reimplementation mimicing Pytorch
 
-TinyTorch is an educational implementation of core deep learning abstractions, including tensors, automatic differentiation, mathematical operations, neural network layers, optimizers, and data utilities.
+<p align="left">
+  <img src=".idea/Torch_TDS_3.png"
+       alt="TinyTorch-img"
+       width="425" />
+</p>
 
-The project focuses on understanding how deep learning frameworks work internally by implementing their fundamental components without relying on external tensor or deep learning libraries.
+<em> image - https://assets.insightmediagroup.io/media/wp-content/uploads/2025/09/Torch_TDS_3.png </em> 
 
-## Architecture Overview
 
-```mermaid
-flowchart TD
-    A["Data Pipeline"] --> B["Tensor & Operations"]
-    B --> C["Automatic Differentiation"]
-    C --> D["Neural Network (nn)"]
-    D --> E["Loss Functions"]
-    E --> F["Optimizers"]
-
-    subgraph Data["Data"]
-        A1["Dataset"]
-        A2["TensorDataset"]
-        A3["Subset / ConcatDataset"]
-        A4["DataLoader"]
-        A1 --> A2
-        A1 --> A3
-        A2 --> A4
-        A3 --> A4
-    end
-
-    subgraph Core["Core Engine"]
-        B1["Tensor"]
-        B2["Mathematical Operations"]
-        C1["Computational Graph"]
-        C2["Backward Propagation"]
-        B1 --> B2
-        B2 --> C1
-        C1 --> C2
-    end
-
-    subgraph NN["Neural Network"]
-        D1["Module"]
-        D2["Layers"]
-        D3["Activations"]
-        D4["Containers"]
-        D1 --> D2
-        D1 --> D3
-        D1 --> D4
-    end
-```
 
 ## Core Components
 
 ### 1. Tensor Engine
-
-The foundation of TinyTorch.
 
 - Custom `Tensor` implementation using nested Python lists.
 - Shape and data-type tracking.
@@ -61,8 +23,6 @@ The foundation of TinyTorch.
 - Broadcasting and reduction utilities.
 
 ### 2. Automatic Differentiation
-
-A lightweight reverse-mode automatic differentiation engine.
 
 - Computational graph construction.
 - Topological ordering of graph nodes.
@@ -74,8 +34,6 @@ The implementation uses custom backward functions attached to operations rather 
 
 ### 3. Mathematical Operations
 
-Core tensor operations implemented independently.
-
 - Addition and subtraction.
 - Element-wise multiplication and division.
 - Matrix multiplication.
@@ -83,8 +41,6 @@ Core tensor operations implemented independently.
 - Broadcasting and gradient reduction.
 
 ### 4. Neural Network (`nn`)
-
-Provides the abstractions required to construct neural networks.
 
 **Module system**
 - Base `Module` abstraction.
@@ -205,9 +161,5 @@ tiny-torch/
 - **Readable implementations:** Prefer understandable algorithms and explicit logic over framework-level complexity.
 
 ## Current Scope
-
-TinyTorch is an ongoing learning and engineering project. Its current implementation covers the foundational building blocks of a deep learning framework.
-
-The next development stages will focus on training utilities, evaluation metrics, and completing an end-to-end neural network training pipeline.
-
 The objective is not to reproduce the entire PyTorch ecosystem, but to build a compact framework that makes its underlying abstractions and mechanics easier to understand.
+Later Scope - add convolution layer, GPU backends...
