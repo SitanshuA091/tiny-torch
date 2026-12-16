@@ -54,3 +54,7 @@ Responsibilities:
 - Pass output of one module to the next.
 - Aggregate parameters recursively.
 - Propagate train() and eval() to children.
+
+## nn.metrics
+For binary classification, one-dimensional predictions are interpreted as probabilities or binary labels, with a default threshold of 0.5.
+A note on micro averaging: For single-label multiclass classification, micro precision, recall and F1 are equivalent to accuracy. Macro averaging calculates each class's metric independently and then averages the results.
