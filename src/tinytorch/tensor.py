@@ -161,17 +161,27 @@ def _sum_axis(data, shape: tuple, axis: int, keep_dim: bool = False):
 
 
 def _unbroadcast(grad, grad_shape: tuple, target_shape: tuple):
-    """Reduces an upstream gradient back to target_shape after broadcasting. Sums extra leading axes and size-1 broadcast axes."""
+    """
+    Reduces an upstream gradient back to target_shape after broadcasting.
+    Sums extra leading axes and size-1 broadcast axes.
+    """
+    # Normalize Tensor gradients into raw nested-list data.
+    if isinstance(grad, Tensor):
+        grad = grad.data
+
     if grad_shape == target_shape:
         return grad
+
     if len(target_shape) == 0:
         total = 0.0
 
         def _sum_all(node, shp: tuple):
             nonlocal total
+
             if len(shp) == 0:
                 total += float(node)
                 return
+
             for i in range(shp[0]):
                 _sum_all(node[i], shp[1:])
 
