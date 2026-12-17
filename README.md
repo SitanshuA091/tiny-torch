@@ -1,4 +1,4 @@
-# TinyTorch
+# Tiny-Torch
 
 A lightweight, minimal from-scratch reimplementation mimicing Pytorch
 
