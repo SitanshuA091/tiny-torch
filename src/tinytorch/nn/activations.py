@@ -19,17 +19,20 @@ def _map_values(data, fn):
 
 
 def _zip_values(left, right, fn):
-    """Apply a function recursively to matching nested structures"""
-    if isinstance(left, (list, tuple)) and isinstance(right, (list, tuple)):
-        if len(left) != len(right):
+    """Apply a function recursively to matching nested structures."""
+    left_data = left.data if isinstance(left, Tensor) else left
+    right_data = right.data if isinstance(right, Tensor) else right
+
+    if isinstance(left_data, (list, tuple)) and isinstance(right_data, (list, tuple)):
+        if len(left_data) != len(right_data):
             raise ValueError("Tensor structures must have matching shapes.")
 
-        return [_zip_values(a, b, fn) for a, b in zip(left, right)]
+        return [_zip_values(a, b, fn) for a, b in zip(left_data, right_data)]
 
-    if isinstance(left, (list, tuple)) or isinstance(right, (list, tuple)):
+    if isinstance(left_data, (list, tuple)) or isinstance(right_data, (list, tuple)):
         raise ValueError("Tensor structures must have matching shapes.")
 
-    return float(fn(float(left), float(right)))
+    return float(fn(float(left_data), float(right_data)))
 
 
 def _elementwise_output(x, output_data, derivative_data, operation):
