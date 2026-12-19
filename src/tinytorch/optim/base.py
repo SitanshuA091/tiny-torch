@@ -92,7 +92,7 @@ class Optimizer:
                 ) from exc
 
         if not specifications:
-            raise ValueError("Optimizer requires at least one parameter.")
+            raise TypeError("Optimizer requires at least one parameter.")
 
         if all(isinstance(item, dict) for item in specifications):
             raw_groups = specifications

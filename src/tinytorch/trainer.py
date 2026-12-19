@@ -28,11 +28,11 @@ class Trainer:
         if not callable(model):
             raise TypeError("model must be callable.")
 
-        if not callable(optimizer) and not callable(getattr(optimizer, "step", None)):
-            raise TypeError("optimizer must provide a step() method.")
-
         if not callable(loss_fn):
             raise TypeError("loss_fn must be callable.")
+
+        if not callable(optimizer) and not callable(getattr(optimizer, "step", None)):
+            raise TypeError("optimizer must provide a step() method.")
 
         if not callable(getattr(optimizer, "zero_grad", None)):
             raise TypeError("optimizer must provide a zero_grad() method.")

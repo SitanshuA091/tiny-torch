@@ -110,7 +110,7 @@ def _make_loss(prediction, loss_value, gradient):
 
         scaled_gradient = [value * upstream for value in gradient]
 
-        prediction._add_grad(Tensor(_unflatten(scaled_gradient, prediction.shape)))
+        prediction._add_grad(_unflatten(scaled_gradient, prediction.shape))
 
     output._backward = _backward
 
